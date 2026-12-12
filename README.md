@@ -32,22 +32,12 @@ Linux 환경과 TCL 스크립트, Makefile을 중심으로 반도체 설계 자�
 | 03 | ⚙️ [**3_MAKEFILE**](./3_MAKEFILE/) | Makefile을 활용한 작업 자동화 |
 
 ## 🗺️ 학습 로드맵
-
-```mermaid
-flowchart LR
-    A["00 · DOCS"] --> B["01 · LINUX"] --> C["02 · TCL"] --> D["03 · MAKEFILE"]
-    classDef stage fill:#132B46,stroke:#38BDF8,color:#FFFFFF;
-    class A,B,C,D stage;
-```
-
-> **학습 목표** — 기초 지식부터 설계 환경, 스크립트, 작업 자동화까지 단계적으로 학습합니다.
-
----
-
-<div align="center">
-
-<sub>SEMICONDUCTOR DESIGN AUTOMATION PROJECT</sub>
-
-<img src="https://capsule-render.vercel.app/api?type=waving&amp;color=0:0B132B,100:0891B2&amp;height=90&amp;section=footer" width="100%" alt="Footer" />
-
-</div>
+<p align="center">
+  <img src="https://img.shields.io/badge/00%20·%20DOCS-142D46?style=for-the-badge" />
+  &nbsp; ➜ &nbsp;
+  <img src="https://img.shields.io/badge/01%20·%20LINUX-142D46?style=for-the-badge" />
+  &nbsp; ➜ &nbsp;
+  <img src="https://img.shields.io/badge/02%20·%20TCL-142D46?style=for-the-badge" />
+  &nbsp; ➜ &nbsp;
+  <img src="https://img.shields.io/badge/03%20·%20MAKEFILE-142D46?style=for-the-badge" />
+</p>

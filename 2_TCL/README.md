@@ -379,6 +379,92 @@ puts $double
 
 </details>
 
+### 3-6. 비교 연산자와 논리 연산자
+
+비교식은 참이면 1, 거짓이면 0을 반환한다.
+
+| 연산자 | 의미 |
+|---|---|
+| `>`, `<` | 크다, 작다 |
+| `>=`, `<=` | 크거나 같다, 작거나 같다 |
+| `==`, `!=` | 같다, 다르다 |
+| `&&` | AND: 두 조건 모두 참 |
+| `\|\|` | OR: 하나 이상 참 |
+| `!` | NOT: 참과 거짓을 반대로 바꿈 |
+
+```tcl
+set a 7
+set b 2
+puts [expr {$a > $b && $b < 3}] ;# 두 조건 모두 참
+puts [expr {$a < $b && $b < 3}]
+puts [expr {!($a > $b)}]
+puts [expr {$a < $b || $b < 3}]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+1
+0
+0
+1
+```
+
+</details>
+
+### 3-7. 추가 수학 함수 (round, int, max, pow)
+
+| 함수 | 기능 |
+|---|---|
+| `round(x)` | 반올림 |
+| `int(x)` | 정수로 변환 |
+| `max(a,b,...)` | 최댓값 |
+| `pow(x,y)` | 거듭제곱 |
+
+```tcl
+puts [expr {round(2.6)}]
+puts [expr {int(9.9)}]
+puts [expr {max(2, 4, 3)}]
+puts [expr {pow(2, 10)}]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+3
+9
+4
+1024.0
+```
+
+</details>
+
+### 3-8. 삼항 연산자 (?:)
+
+`조건 ? 참일 때 값 : 거짓일 때 값` 형태로 조건에 따라 값을 선택한다.
+
+```tcl
+set score 85
+set result [expr {$score >= 60 ? "PASS" : "FAIL"}]
+puts $result
+
+set n 13
+set parity [expr {$n % 2 == 0 ? "EVEN" : "ODD"}]
+puts $parity
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+PASS
+ODD
+```
+
+</details>
+
 ## 4. 문자열 처리
 
 ### 4-1. 문자열 비교하기
@@ -407,6 +493,21 @@ if {$a ne $b} {
 
 ```text
 같은 문자열
+```
+
+</details>
+
+```tcl
+puts [expr {"ABC" eq "ABC"}] ;# 문자열이 같음
+puts [expr {"ABC" ne "ABD"}] ;# 문자열이 다름
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+1
+1
 ```
 
 </details>
@@ -453,7 +554,7 @@ JPG 파일
 
 </details>
 
-### 4-4. 문자열 연결하기
+### 4-4. 문자열 연결하기 (append, ${변수명})
 
 변수명과 뒤따르는 문자를 구분하려면 `${변수명}`을 사용한다. `append`로 기존 문자열에 내용을 덧붙일 수도 있다.
 
@@ -634,6 +735,112 @@ switch -- $fruit {
 
 </details>
 
+### 5-3. 여러 조건 검사하기 (elseif)
+
+위에서부터 조건을 검사하고 처음으로 참인 분기를 실행한다.
+
+```tcl
+set score 82
+if {$score >= 90} {
+    puts "A"
+} elseif {$score >= 80} {
+    puts "B"
+} else {
+    puts "C 이하"
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+B
+```
+
+</details>
+
+### 5-4. 논리 연산자를 이용한 조건문
+
+AND와 OR를 사용하여 여러 조건을 결합할 수 있다.
+
+```tcl
+set age 20
+set hasTicket 1
+if {$age >= 19 && $hasTicket} {
+    puts "입장 가능"
+}
+set day "SAT"
+if {$day eq "SAT" || $day eq "SUN"} {
+    puts "주말"
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+입장 가능
+주말
+```
+
+</details>
+
+### 5-5. switch에서 여러 값에 같은 처리 적용하기
+
+`-`를 사용하면 다음 패턴의 실행 구문을 함께 사용할 수 있다.
+
+```tcl
+set month 2
+switch -- $month {
+    12 -
+    1 -
+    2 {set season "winter"}
+    3 -
+    4 -
+    5 {set season "spring"}
+    6 -
+    7 -
+    8 {set season "summer"}
+    default {set season "fall"}
+}
+puts $season
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+winter
+```
+
+</details>
+
+### 5-6. 파일 확장자 분류하기 (switch -glob)
+
+`-glob` 옵션을 사용하면 와일드카드 패턴을 비교할 수 있다.
+
+```tcl
+set file "photo.jpg"
+switch -glob -- $file {
+    "*.jpg" -
+    "*.png" {set kind "이미지"}
+    "*.mp3" {set kind "음악"}
+    "*.mp4" {set kind "비디오"}
+    "*.txt" {set kind "텍스트"}
+    default {set kind "기타"}
+}
+puts [format "%-10s %s" $kind $file]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+이미지        photo.jpg
+```
+
+</details>
+
 ## 6. 반복문
 
 ### 6-1. for 반복문
@@ -722,6 +929,155 @@ for {set dan 2} {$dan <= 3} {incr dan} {
 3 * 3 = 9
 3 * 4 = 12
 3 * 5 = 15
+```
+
+</details>
+
+### 6-4. while 반복문
+
+조건이 참인 동안 반복하며, 조건이 거짓이 되면 종료한다.
+
+```tcl
+set i 1
+while {$i <= 3} {
+    puts $i
+    incr i ;# 1 증가
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+1
+2
+3
+```
+
+</details>
+
+### 6-5. 줄바꿈 없이 출력하기 (puts -nonewline)
+
+`puts`는 기본적으로 줄바꿈을 하지만 `-nonewline`을 사용하면 줄바꿈 없이 출력한다.
+
+```tcl
+for {set i 0} {$i < 5} {incr i} {
+    puts -nonewline "$i "
+}
+puts ""
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+0 1 2 3 4 
+```
+
+</details>
+
+### 6-6. 1부터 10까지의 합 구하기
+
+반복할 때마다 현재 값을 sum에 더한다.
+
+```tcl
+set sum 0
+for {set i 1} {$i <= 10} {incr i} {
+    set sum [expr {$sum + $i}]
+}
+puts $sum
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+55
+```
+
+</details>
+
+### 6-7. 감소하는 반복문
+
+증가량을 음수로 설정하여 값을 감소시킬 수 있다.
+
+```tcl
+for {set i 10} {$i > 0} {incr i -2} {
+    puts $i
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+10
+8
+6
+4
+2
+```
+
+</details>
+
+### 6-8. 문자열 반복을 이용하여 별 출력하기
+
+반복할 때마다 별의 개수를 하나씩 늘려 출력한다.
+
+```tcl
+for {set i 1} {$i <= 4} {incr i} {
+    puts [string repeat "*" $i]
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+*
+**
+***
+****
+```
+
+</details>
+
+### 6-9. format을 활용한 구구단 출력하기
+
+중첩 반복문과 format을 함께 사용하여 출력 위치를 정리한다.
+
+```tcl
+for {set d 2} {$d <= 3} {incr d} {
+    for {set k 1} {$k <= 9} {incr k} {
+        puts [format "%d x %d = %-3d" $d $k [expr {$d * $k}]]
+    }
+    puts ""
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+2 x 1 = 2  
+2 x 2 = 4  
+2 x 3 = 6  
+2 x 4 = 8  
+2 x 5 = 10 
+2 x 6 = 12 
+2 x 7 = 14 
+2 x 8 = 16 
+2 x 9 = 18 
+
+3 x 1 = 3  
+3 x 2 = 6  
+3 x 3 = 9  
+3 x 4 = 12 
+3 x 5 = 15 
+3 x 6 = 18 
+3 x 7 = 21 
+3 x 8 = 24 
+3 x 9 = 27 
 ```
 
 </details>
@@ -817,6 +1173,53 @@ grape : 3
 
 </details>
 
+### 7-4. 한 리스트에서 여러 항목씩 가져오기
+
+반복 변수를 두 개 지정하면 리스트에서 두 항목씩 가져올 수 있다.
+
+```tcl
+foreach {name score} {Alex 91 Lee 75 Park 88} {
+    puts "$name: $score"
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+Alex: 91
+Lee: 75
+Park: 88
+```
+
+</details>
+
+### 7-5. continue를 활용하여 짝수만 출력하기
+
+홀수일 때 continue를 실행하여 출력을 건너뛴다.
+
+```tcl
+for {set i 1} {$i <= 10} {incr i} {
+    if {$i % 2 == 1} {
+        continue
+    }
+    puts $i
+}
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+2
+4
+6
+8
+10
+```
+
+</details>
+
 ## 8. 비트 연산과 진법
 
 ### 8-1. 비트 이동 (Shift)
@@ -895,6 +1298,34 @@ puts [expr {0x1F}] ;# 16진수를 10진수로 계산
 
 </details>
 
+### 8-4. 2진수 표기와 비트 마스크
+
+`0b`는 2진수, `0x`는 16진수를 나타낸다.
+
+```tcl
+puts [expr {0b1111}] ;# 2진수 1111
+puts [expr {1 << 4}] ;# 왼쪽으로 4비트 이동
+puts [expr {0b1111 & 0b1010}] ;# 비트 마스크 적용
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+15
+16
+10
+```
+
+</details>
+
+<details>
+<summary>💡 추가 개념</summary>
+
+비트 마스크? : 특정 비트를 확인하거나 지우기 위해 사용하는 값이다. AND 연산에서 마스크의 비트가 0이면 결과의 해당 비트도 0이 된다.
+
+</details>
+
 ## 9. 부동소수점 표현
 
 컴퓨터는 실수를 유한한 비트로 표현하기 때문에 일부 소수를 정확하게 저장하지 못한다.
@@ -937,6 +1368,57 @@ File       test.jpg
 - `%s` : 문자열을 지정한 위치에 넣는다.
 - `%-10s` : 문자열을 최소 10칸의 폭으로 왼쪽 정렬한다.
 - 형식 문자열에 있는 자리 표시자와 실제 인수의 순서 및 개수를 맞춰야 한다.
+
+</details>
+
+### 10-1. 실수 출력 자릿수 지정하기
+
+| 형식 | 의미 |
+|---|---|
+| `%f` | 실수 출력 |
+| `%.1f` | 소수점 아래 한 자리 |
+| `%.2f` | 소수점 아래 두 자리 |
+| `%d` | 정수 출력 |
+
+```tcl
+set r 3.0
+set pi 3.14159
+set area [expr {$pi * $r * $r}]
+puts [format "반지름: %.1f, 넓이: %.2f" $r $area]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+반지름: 3.0, 넓이: 28.27
+```
+
+</details>
+
+### 10-2. 섭씨를 화씨로 변환하기
+
+계산 결과와 단위를 함께 출력해 보자.
+
+```tcl
+set c 25
+set f [expr {$c * 9.0 / 5 + 32}]
+puts [format "%.1f F" $f]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+77.0 F
+```
+
+</details>
+
+<details>
+<summary>💡 추가 개념</summary>
+
+format은 출력 문자열의 형식을 지정하는 명령어이며, 원래 변수에 저장된 실수의 값을 변경하지 않는다.
 
 </details>
 

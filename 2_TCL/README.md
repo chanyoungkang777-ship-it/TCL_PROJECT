@@ -16,6 +16,7 @@
 8. [비트 연산과 진법](#8-비트-연산과-진법)
 9. [부동소수점 표현](#9-부동소수점-표현)
 10. [형식 지정 출력](#10-형식-지정-출력)
+11. [반도체 설계에서 TCL 활용](#11-반도체-설계에서-tcl-활용)
 
 ---
 
@@ -23,7 +24,8 @@
 
 - TCL은 Tool Command Language의 약자이다.
 - 여러 명령어를 스크립트로 작성하여 반복적인 작업을 자동화할 수 있다.
-- 반도체 설계와 같은 엔지니어링 작업에서 활용된다.
+- 반도체 설계 도구를 제어하거나 반복 작업을 자동화하고, 로그에서 필요한 정보를 추출하는 데 활용된다.
+- 문법을 무작정 외우기보다 직접 명령어를 입력하고 결과와 오류의 원인을 확인하며 학습한다.
 
 ### 컴파일 방식과 인터프리터 방식
 
@@ -36,10 +38,14 @@
 ### TCL 실행하기
 
 ```bash
-tclsh # TCL 인터프리터 실행
+ls                    # 파일 목록 확인
+cd 프로젝트_디렉터리  # 실제 프로젝트 경로로 이동
+tclsh                 # TCL 인터프리터 실행
 ```
 
-명령어를 한 줄씩 입력하여 결과를 확인할 수 있다. 여러 명령을 반복해서 실행하려면 `.tcl` 파일에 저장한다.
+셸에서 Tab 키로 경로를 자동 완성할 수 있고, `clear`로 화면을 정리할 수 있다.
+
+대화형 모드에서는 명령어를 한 줄씩 입력하여 결과를 확인할 수 있다. 명령의 반환값도 자동으로 표시될 수 있다. 여러 명령을 반복해서 실행하려면 `.tcl` 파일에 저장한다.
 
 ```bash
 tclsh example.tcl # 작성한 TCL 파일 실행
@@ -119,6 +125,141 @@ puts [expr {$a + 1}]
 
 </details>
 
+### 2-4. 여러 변수 출력과 명령 치환
+
+문자열 안에 여러 변수의 값을 넣거나 `[ ]`를 사용하여 명령의 실행 결과를 가져올 수 있다.
+
+```tcl
+set name "Kim"
+set age 20
+set height 168
+puts $name
+puts "age: $age, height: $height"
+puts [set age] ;# set age의 반환값 출력
+puts name      ;# 변수명이 그대로 출력됨
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+Kim
+age: 20, height: 168
+20
+name
+```
+
+</details>
+
+### 2-5. 변수 증가 및 감소 (incr)
+
+`incr`은 변수 값을 기본적으로 1 증가시키며, 증가량을 직접 지정할 수도 있다.
+
+```tcl
+set count 0
+incr count    ;# 1 증가
+incr count -1 ;# 1 감소
+incr count 10 ;# 10 증가
+puts $count
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+10
+```
+
+</details>
+
+<details>
+<summary>💡 추가 개념</summary>
+
+오프셋(offset)? : 기준값에서 이동하는 양을 의미한다.
+
+</details>
+
+### 2-6. 두 변수의 값 교환하기
+
+한쪽 값을 임시 변수에 저장하여 두 변수의 값을 교환한다.
+
+```tcl
+set A 10
+set B 20
+set temp $A ;# A의 기존 값 저장
+set A $B
+set B $temp
+puts "A=$A, B=$B"
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+A=20, B=10
+```
+
+</details>
+
+### 2-7. 변수 존재 확인 및 삭제 (info exists, unset)
+
+변수가 존재하면 1, 존재하지 않으면 0을 반환한다. `unset`은 변수를 삭제한다.
+
+```tcl
+set name "Kim"
+puts [info exists name]
+puts [info exists phone]
+
+if {![info exists phone]} {
+    set phone "알려져 있지 않습니다"
+}
+puts $phone
+
+set count 0
+unset count ;# 변수 삭제
+puts [info exists count]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+1
+0
+알려져 있지 않습니다
+0
+```
+
+</details>
+
+<details>
+<summary>💡 추가 개념</summary>
+
+정의되지 않은 변수를 읽으면 오류가 발생할 수 있으므로 존재 여부를 먼저 확인하면 좋다. 사용이 끝난 변수를 정리하면 다른 스크립트에 값이 남는 문제도 줄일 수 있다.
+
+</details>
+
+### 2-8. 환경 변수 확인하기
+
+`env` 배열을 사용하여 운영체제의 환경 변수를 확인할 수 있다.
+
+```tcl
+puts $env(HOME) ;# 홈 디렉터리
+if {[info exists env(SHELL)]} {
+    puts $env(SHELL) ;# 셸 정보
+}
+```
+
+<details>
+<summary>예상 출력 결과 (환경에 따라 다름)</summary>
+
+```text
+/home/user
+/bin/bash
+```
+
+</details>
+
 ## 3. 연산자와 수학 함수
 
 ### 3-1. 산술 연산자
@@ -130,6 +271,7 @@ puts [expr {$a + 1}]
 | `*` | 곱셈 |
 | `/` | 나눗셈 |
 | `%` | 나머지 |
+| `**` | 거듭제곱 |
 
 ```tcl
 set a 10
@@ -167,6 +309,72 @@ puts [expr {abs(-3)}]  ;# 절댓값
 ```text
 4.0
 3
+```
+
+</details>
+
+### 3-3. 정수 나눗셈과 실수 나눗셈
+
+정수끼리 나누면 정수 결과가 나오므로 소수 부분까지 구하려면 실수로 변환한다.
+
+```tcl
+set A 7
+set B 2
+puts [expr {$A / $B}]         ;# 정수 나눗셈
+puts [expr {double($A) / $B}] ;# 실수 나눗셈
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+3
+3.5
+```
+
+</details>
+
+<details>
+<summary>💡 추가 개념</summary>
+
+타입 캐스팅(type casting)? : 자료형을 명시적으로 변환하는 것을 의미한다.
+
+</details>
+
+### 3-4. 나머지와 거듭제곱
+
+`%`는 나머지를 구하고 `**`는 거듭제곱을 계산한다.
+
+```tcl
+puts [expr {7 % 2}]  ;# 나머지
+puts [expr {2 ** 3}] ;# 2의 3제곱
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+1
+8
+```
+
+</details>
+
+### 3-5. 연산 결과를 변수에 저장하기
+
+명령 치환을 활용하여 계산 결과를 변수에 저장할 수 있다.
+
+```tcl
+set n 10
+set double [expr {$n * 3}]
+puts $double
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+30
 ```
 
 </details>
@@ -242,6 +450,134 @@ JPG 파일
 <summary>💡 추가 개념</summary>
 
 와일드카드 `*`는 길이에 관계없이 임의의 문자열과 대응한다. `*.jpg`를 사용하면 이름을 하나씩 비교하지 않고 JPG 확장자를 가진 파일을 확인할 수 있다.
+
+</details>
+
+### 4-4. 문자열 연결하기
+
+변수명과 뒤따르는 문자를 구분하려면 `${변수명}`을 사용한다. `append`로 기존 문자열에 내용을 덧붙일 수도 있다.
+
+```tcl
+set fruit "banana"
+puts "I like ${fruit}s"
+
+set msg "Hello"
+append msg " " "World" ;# 공백과 문자열 추가
+puts $msg
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+I like bananas
+Hello World
+```
+
+</details>
+
+### 4-5. 문자열 길이와 부분 추출, 대소문자 변환
+
+문자열의 길이를 구하거나 필요한 부분만 추출할 수 있다.
+
+```tcl
+set text "Hello World"
+puts [string length $text] ;# 문자열 길이
+puts [string range $text 0 4] ;# 0~4번 문자 추출
+puts [string toupper [string range $text 0 4]]
+puts [string tolower "HELLO"]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+11
+Hello
+HELLO
+hello
+```
+
+</details>
+
+<details>
+<summary>💡 추가 개념</summary>
+
+문자열 파싱(parsing)? : 문자열을 분석하여 필요한 정보를 추출하는 작업이다. 인덱스는 0부터 시작하며, 설계 도구의 로그 분석에도 활용할 수 있다.
+
+</details>
+
+### 4-6. 문자열 반복과 여러 줄 입력
+
+`string repeat`은 문자열을 지정한 횟수만큼 반복한다. 줄 끝의 역슬래시를 이용하면 긴 명령을 여러 줄에 작성할 수 있다.
+
+```tcl
+puts [string repeat "Hello World " 5]
+puts [string repeat \
+    "Hello " 5]
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+Hello World Hello World Hello World Hello World Hello World 
+Hello Hello Hello Hello Hello 
+```
+
+</details>
+
+### 4-7. 이스케이프 시퀀스
+
+역슬래시를 이용하여 탭, 줄바꿈 또는 특별한 의미를 가진 문자를 표현할 수 있다.
+
+```tcl
+puts "Hello\tWorld"
+puts "Hello\nWorld"
+puts "\$name"
+puts "\[expr {1 + 1}\]"
+puts "따옴표: \"문자\""
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+Hello	World
+Hello
+World
+$name
+[expr {1 + 1}]
+따옴표: "문자"
+```
+
+</details>
+
+<details>
+<summary>💡 추가 개념</summary>
+
+`\t`는 탭, `\n`은 줄바꿈을 의미한다. `$`, `[ ]`, 따옴표를 문자 그대로 출력할 때도 역슬래시를 사용한다.
+
+</details>
+
+### 4-8. 문자열을 코드로 실행하기 (eval)
+
+중괄호로 묶은 코드를 문자열로 저장한 뒤 `eval`을 사용하면 Tcl 명령으로 실행할 수 있다.
+
+```tcl
+set name "Tcl"
+set code {puts $name}
+puts $code ;# 저장된 문자열 출력
+eval $code ;# 문자열을 Tcl 코드로 실행
+```
+
+<details>
+<summary>출력 결과</summary>
+
+```text
+puts $name
+Tcl
+```
 
 </details>
 
@@ -603,6 +939,14 @@ File       test.jpg
 - 형식 문자열에 있는 자리 표시자와 실제 인수의 순서 및 개수를 맞춰야 한다.
 
 </details>
+
+## 11. 반도체 설계에서 TCL 활용
+
+- 반복적인 설계 작업을 스크립트로 자동화할 수 있다.
+- 설계 도구의 명령어를 이용하여 작업을 제어할 수 있다.
+- 문자열 처리 기능을 활용하여 로그에서 필요한 정보를 추출할 수 있다.
+
+예제를 직접 실행하고 결과를 확인하며, 오류가 발생하면 원인을 찾아 수정하는 과정이 중요하다.
 
 ---
 
